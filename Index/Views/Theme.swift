@@ -98,7 +98,11 @@ struct EmptyPane: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 340)
             if let action {
-                Button(action.title, action: action.perform)
+                // Called inside the closure rather than passed as a function
+                // value: a `@MainActor () -> Void` handed to `Button(action:)`
+                // is a global-actor-losing conversion, which is a warning today
+                // and an error under strict concurrency.
+                Button(action.title) { action.perform() }
                     .buttonStyle(.borderedProminent)
                     .padding(.top, 4)
             }

@@ -191,7 +191,11 @@ final class AppState {
                                           message: "\(document.name) done")
                 }
             }
-            await MainActor.run { [weak self] in self?.finishRun() }
+            // Multi-statement so the closure infers Void rather than
+            // Void?, which `MainActor.run` would report as an unused result.
+            await MainActor.run { [weak self] in
+                self?.finishRun()
+            }
         }
     }
 

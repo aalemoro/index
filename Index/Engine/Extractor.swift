@@ -255,11 +255,14 @@ enum Prompts {
         for field in fields {
             let valueSchema: [String: Any]
             if field.type == .enumeration {
+                // Annotated because this is a heterogeneous *array* literal:
+                // one element mixes String and [String], the other does not, so
+                // inference falls back to [Any] and warns.
+                let stringChoice: [String: Any] = ["type": "string", "enum": field.choices]
+                let nullChoice: [String: Any] = ["type": "null"]
+                let branches: [[String: Any]] = [stringChoice, nullChoice]
                 valueSchema = [
-                    "anyOf": [
-                        ["type": "string", "enum": field.choices],
-                        ["type": "null"],
-                    ],
+                    "anyOf": branches,
                     "description": "enum; one of \(field.choices)",
                 ]
             } else {
