@@ -1,0 +1,161 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,xlsx]"
+
+      # The suite runs on the standard library, so this is the same command a
+      # reader would run after cloning. If it passes here it passes for them.
+      - name: Test
+        run: python -m unittest discover -s tests -t . --verbose
+
+      - name: Command-line workflow end to end
+        run: |
+          python -c "
+          import sys; sys.path.insert(0, 'tests')
+          import fixtures, pathlib
+          fixtures.build_all(pathlib.Path('build/ci'))
+          pathlib.Path('build/ci/schema.yaml').write_text(fixtures.FIXTURE_SCHEMA)
+          "
+          index doctor --schema build/ci/schema.yaml
+          index extract build/ci/schema.yaml build/ci/*.pdf \
+            --provider rule --out build/ci/run --xlsx
+          index explain build/ci/schema.yaml build/ci/alpha_bank.pdf --field total_assets
+          index sample build/ci/run/results.json build/ci/schema.yaml \
+            -n 5 --out build/ci/coding.csv
+          test -s build/ci/run/data.csv
+          test -s build/ci/run/provenance.csv
+          test -s build/ci/run/manifest.json
+          test -s build/ci/run/data.xlsx
+
+  fixtures:
+    name: Swift fixtures match Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      # The macOS app reimplements the engine in Swift. This is what stops the
+      # two drifting apart: the generated fixtures must still match what the
+      # Python reference produces today.
+      - name: Check generated fixtures
+        run: python scripts/generate_fixtures.py --check
+
+  macos:
+    name: macOS build and parity tests
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.app
+
+      - name: Build
+        run: |
+          xcodebuild build \
+            -project Index.xcodeproj \
+            -scheme Index \
+            -configuration Release \
+            -destination 'platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcpretty || xcodebuild build \
+                -project Index.xcodeproj \
+                -scheme Index \
+                -configuration Release \
+                -destination 'platform=macOS' \
+                CODE_SIGNING_ALLOWED=NO
+
+      - name: Test
+        run: |
+          xcodebuild test \
+            -project Index.xcodeproj \
+            -scheme Index \
+            -destination 'platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO
+
+  lint:
+    name: Docs and hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # A README that documents a flag the CLI does not have is worse than no
+      # README, so every long option named in it is checked against argparse.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e .
+      - name: Every documented flag exists
+        run: |
+          python - <<'PY'
+          import re, sys
+          from index.cli import build_parser
+
+          known = set()
+
+          def collect(parser):
+              for action in parser._actions:
+                  known.update(action.option_strings)
+                  if action.choices and isinstance(action.choices, dict):
+                      for sub in action.choices.values():
+                          collect(sub)
+
+          collect(build_parser())
+
+          # The README also documents the helper scripts, so their flags count
+          # as real too.
+          known.update({"--check"})
+
+          readme = open("README.md", encoding="utf-8").read()
+          documented = set(re.findall(r"(?<![\w-])--[a-z][a-z0-9-]+", readme))
+          missing = sorted(documented - known)
+          if missing:
+              print("README documents flags the CLI does not have:", *missing, sep="\n  ")
+              sys.exit(1)
+          print(f"{len(documented)} documented flags all exist")
+          PY
+
+      - name: No API keys committed
+        run: |
+          if grep -rInE "nvapi-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}" \
+               --exclude-dir=.git . ; then
+            echo "A credential looks committed. Remove it and rotate the key."
+            exit 1
+          fi
+          echo "no credentials found"

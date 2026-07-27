@@ -1,0 +1,51 @@
+# Bank annual-report disclosures.
+#
+# The worked example from the README. Run it with:
+#   index extract schemas/bank_disclosures.yaml filings/*.pdf --out runs/first
+#
+# Every field becomes one column of the output dataset. Write `description`
+# and `guidance` the way you would brief a research assistant: say which
+# figure to prefer and what to ignore. Those words are both the prompt the
+# model sees and the query used to find the right pages, so vague wording
+# costs accuracy twice.
+
+name: bank_disclosures
+version: 1
+description: Balance-sheet and audit disclosures from European bank annual reports.
+
+instructions: >
+  These documents are annual reports filed by European banks. Figures are
+  consolidated unless stated otherwise. Where a statement shows two years side
+  by side, the current reporting period is the left-hand column.
+
+fields:
+  - name: entity_name
+    type: string
+    description: Legal name of the reporting entity, as printed on the cover.
+    required: true
+
+  - name: reporting_date
+    type: date
+    description: Balance sheet date of the period being reported.
+    dayfirst: true
+    required: true
+
+  - name: total_assets
+    type: currency
+    unit: millions
+    description: Total consolidated assets at the reporting date.
+    guidance: >
+      Take the consolidated balance sheet, not the parent-only one. Copy the
+      figure exactly as printed, including its scale word; do not convert.
+    examples: ["EUR 1,284.6 million", "1.284,6"]
+
+  - name: auditor
+    type: enum
+    choices: [Deloitte, EY, KPMG, PwC, BDO, other, not stated]
+    description: Firm signing the audit opinion.
+
+  - name: going_concern_flag
+    type: boolean
+    description: >
+      True if the report contains a material uncertainty related to going
+      concern. False if going concern is affirmed without qualification.

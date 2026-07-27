@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Runs and working output. Manifests are meant to be committed, so if you keep
+# a run in the repository, commit it deliberately with `git add -f`.
+runs/
+coding.csv
+validation.md
+validation.json
+
+# macOS / Xcode
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+*.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+
+# Never commit a key.
+.env
+*.key

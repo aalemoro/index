@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "index-extract"
+version = "1.0.0"
+description = "Auditable data extraction from financial and regulatory PDFs, with grounded provenance and a validation harness."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Alessandro Gaudio" }]
+keywords = [
+    "pdf", "information-extraction", "finance", "regulatory-disclosure",
+    "reproducible-research", "llm", "provenance",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Text Processing :: Markup",
+]
+dependencies = [
+    "pdfplumber>=0.11",
+    "pydantic>=2.5",
+    "PyYAML>=6.0",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+xlsx = ["openpyxl>=3.1"]
+dev = ["pytest>=8.0", "reportlab>=4.0", "openpyxl>=3.1"]
+
+[project.scripts]
+index = "index.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/alessandrogaudio03-wq/index"
+Issues = "https://github.com/alessandrogaudio03-wq/index/issues"
+
+[tool.setuptools.packages.find]
+include = ["index*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

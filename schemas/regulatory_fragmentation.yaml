@@ -1,0 +1,76 @@
+# Regulatory fragmentation from rulemaking documents.
+#
+# A worked schema in the spirit of Kalmenovitz, Lowry & Volkova (JF 2025), which
+# measures how many distinct regulators a firm answers to. The variable of
+# interest is built from text, which is exactly the case Index is for.
+#
+#   index extract schemas/regulatory_fragmentation.yaml rules/*.pdf --out runs/frag
+#
+# Note the guidance fields. They carry the coding rules that would otherwise
+# live in a research assistant's head, which is what makes the run replicable.
+
+name: regulatory_fragmentation
+version: 1
+description: >
+  Per-document coding of which authorities impose obligations, and on whom, from
+  rulemaking and supervisory documents.
+
+instructions: >
+  These documents are rules, supervisory statements and guidance issued by
+  financial regulators. A single document may impose obligations on several
+  categories of firm and may be issued jointly by more than one authority. Read
+  only what the document states; do not use outside knowledge of who regulates
+  whom.
+
+fields:
+  - name: issuing_authority
+    type: string
+    description: >
+      The authority that issued the document, as named on its face.
+    guidance: >
+      Use the name as printed, including any abbreviation in parentheses. Where
+      a document is issued jointly, name the authority listed first.
+    required: true
+    examples: ["European Banking Authority (EBA)", "Financial Conduct Authority"]
+
+  - name: joint_issuance
+    type: boolean
+    description: >
+      True if the document is issued jointly by two or more authorities.
+    guidance: >
+      Joint issuance is usually stated on the cover or in the opening recital.
+      A document that merely cites another authority's rules is not joint.
+
+  - name: effective_date
+    type: date
+    dayfirst: true
+    description: Date from which the obligations take effect.
+    guidance: >
+      Prefer an explicit "applies from" or "enters into force on" date over the
+      publication date. If only a publication date is given, leave this absent.
+
+  - name: obligation_type
+    type: enum
+    choices: [reporting, capital, conduct, governance, disclosure, other, none]
+    description: >
+      The principal category of obligation the document imposes.
+    guidance: >
+      Choose the category the document spends most of its operative text on, not
+      the one mentioned first. Use "none" for purely informational publications.
+
+  - name: entities_covered
+    type: string
+    description: >
+      The category of firm the obligations apply to, in the document's own words.
+    guidance: >
+      Copy the scoping phrase verbatim, e.g. "credit institutions and investment
+      firms". Do not generalise it.
+
+  - name: compliance_cost_stated
+    type: currency
+    unit: millions
+    description: >
+      Any estimated compliance cost the document itself states.
+    guidance: >
+      Only a figure the document presents as its own estimate of the cost to
+      firms. Do not use a penalty, a threshold or a market-size figure.
