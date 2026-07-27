@@ -219,9 +219,9 @@ struct SettingsView: View {
 
             HStack(spacing: 16) {
                 Link("Methodology", destination: URL(string:
-                    "https://github.com/alessandrogaudio03-wq/index/blob/main/docs/METHODOLOGY.md")!)
+                    "https://github.com/aalemoro/index/blob/main/docs/METHODOLOGY.md")!)
                 Link("Source", destination: URL(string:
-                    "https://github.com/alessandrogaudio03-wq/index")!)
+                    "https://github.com/aalemoro/index")!)
             }
             .font(.callout)
 

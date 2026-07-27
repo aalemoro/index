@@ -37,9 +37,9 @@ struct IndexApp: App {
             }
             CommandGroup(replacing: .help) {
                 Link("Methodology", destination: URL(string:
-                    "https://github.com/alessandrogaudio03-wq/index/blob/main/docs/METHODOLOGY.md")!)
+                    "https://github.com/aalemoro/index/blob/main/docs/METHODOLOGY.md")!)
                 Link("Index on GitHub", destination: URL(string:
-                    "https://github.com/alessandrogaudio03-wq/index")!)
+                    "https://github.com/aalemoro/index")!)
             }
         }
 

@@ -40,8 +40,8 @@ dev = ["pytest>=8.0", "reportlab>=4.0", "openpyxl>=3.1"]
 index = "index.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/alessandrogaudio03-wq/index"
-Issues = "https://github.com/alessandrogaudio03-wq/index/issues"
+Homepage = "https://github.com/aalemoro/index"
+Issues = "https://github.com/aalemoro/index/issues"
 
 [tool.setuptools.packages.find]
 include = ["index*"]

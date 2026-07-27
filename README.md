@@ -83,7 +83,7 @@ mechanically** before anything reaches your dataset:
 ### 1. Install
 
 ```bash
-git clone https://github.com/alessandrogaudio03-wq/index.git
+git clone https://github.com/aalemoro/index.git
 cd index
 python -m pip install -e .
 ```
@@ -565,4 +565,4 @@ that will bite you first:
 
 MIT. See [LICENSE](LICENSE).
 
-Built by [Alessandro Gaudio](https://github.com/alessandrogaudio03-wq).
+Built by [Alessandro Gaudio](https://github.com/aalemoro).

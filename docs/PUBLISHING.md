@@ -17,7 +17,7 @@ asked.
   identity in §2.
 
 ```bash
-git clone https://github.com/alessandrogaudio03-wq/index.git
+git clone https://github.com/aalemoro/index.git
 cd index
 open Index.xcodeproj
 ```
